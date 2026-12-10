@@ -715,6 +715,12 @@ impl WordApp {
                 crate::updates_ui::check(self);
                 Value::Null
             }
+            "ui.sendToChat" => {
+                if let Some(f) = &self.services.send_to_chat {
+                    f();
+                }
+                Value::Null
+            }
             "ui.tab" => {
                 let tab = s("tab").unwrap_or("Home").to_string();
                 if tab == "File" {
@@ -1435,6 +1441,7 @@ pub(crate) fn works_without_document(id: &str) -> bool {
             | "ui.scrollSpeed"
             | "ui.touchpadScrollSpeed"
             | "ui.checkForUpdates"
+            | "ui.sendToChat"
     ) || id.starts_with("help.")
 }
 

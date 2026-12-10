@@ -22,11 +22,13 @@ use wordcraft_ui_egui::prefs::Prefs;
 use wordcraft_ui_egui::{Services, WordApp};
 
 mod font_store;
+mod wc_bridge;
 const CANVAS_ID: &str = "wordcraft_canvas";
 const LOADING_ID: &str = "wordcraft_loading";
 
 pub fn start() {
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    wc_bridge::install();
     wasm_bindgen_futures::spawn_local(async {
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             log::error!("no document");
@@ -208,6 +210,7 @@ impl eframe::App for WebShell {
     /// then ticks the settings store, which writes changed preferences to browser storage at once
     /// (a reload or closed tab never runs an exit path). The browser has no window-close path.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        wc_bridge::drain(&mut self.app, ctx);
         let msgs = std::mem::take(&mut *self.messages.borrow_mut());
         for msg in msgs {
             self.app.status(msg);
@@ -301,6 +304,7 @@ fn services(host: &Host, ctx: egui::Context, dirty: Rc<Cell<bool>>, messages: Rc
         print: Some(Spool::new(host.jobs_shared().clone())),
         intake: Some(intake),
         on_dirty: Some(Box::new(move |d| dirty.set(d))),
+        send_to_chat: Some(Box::new(wc_bridge::send_to_chat)),
         store_font: Some(Box::new(font_store::store)),
         forget_font: Some(Box::new(font_store::forget)),
         load_system_fonts: Some(Box::new(move || {

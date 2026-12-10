@@ -232,6 +232,17 @@ pub(crate) fn members(app: &mut WordApp, ui: &mut Ui, preview: bool) {
                     ] {
                         toggle(ui, app, id, icon, flag(key), preview);
                     }
+                    if app.services.send_to_chat.is_some() {
+                        // Branded host action: deliberately louder than the formatting buttons.
+                        let send = egui::Button::new(
+                            egui::RichText::new("✦ MI").color(egui::Color32::WHITE).size(11.0).strong(),
+                        )
+                        .fill(egui::Color32::from_rgb(0x10, 0x7C, 0x41))
+                        .corner_radius(egui::CornerRadius::same(4));
+                        if ui.add_sized([34.0, 22.0], send).on_hover_text("Send selection to chat").clicked() {
+                            let _ = app.run("ui.sendToChat", json!({}));
+                        }
+                    }
                     let _ = Divider::vertical().show(ui);
 
                     let hl = crate::colors::highlight_split(ui, app, tl!("Text Highlight Color").to_string());
